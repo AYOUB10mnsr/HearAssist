@@ -17,6 +17,7 @@ téléchargé directement au moment de l'exécution. **Aucune donnée audio n'es
 | `scripts/requirements.txt` | Dépendances Python |
 | `notebooks/whisper_small_darija_finetuning.ipynb` | `whisper-small` avec augmentation |
 | `notebooks/whisper_medium_darija_finetuning.ipynb` | `whisper-medium` avec augmentation |
+| `notebooks/whisper_medium_darija_eval.ipynb` | Évaluation finale du modèle `medium` déjà entraîné |
 | `notebooks/qwen3asr_darija_finetuning.ipynb` | Référence et fine-tuning de Qwen3-ASR |
 | `results/whisper_finetuning_runs.csv` | Historique des entraînements |
 
@@ -62,6 +63,9 @@ Le meilleur checkpoint est choisi sur le WER de 200 clips de validation fixes (g
 | `ychafiqui/whisper-small-darija` | 33,1 % | 14,9 % | Modèle public, `eval_asr.py`, 200 clips |
 | `whisper-small` fine-tuné, v1 | 39,2 % | 17,3 % | WER du Trainer, étape 2000 ; modèle perdu |
 | `whisper-medium` fine-tuné, essai 1 | 36,9 % | 17,2 % | WER du Trainer à l'étape 750, run interrompu (disque plein) |
+| `whisper-medium` fine-tuné, `final/` (transformers) | **31,3 %** | **14,6 %** | `eval_asr.py`, 200 clips (même protocole que `ychafiqui`) |
+| `whisper-medium` fine-tuné, `final/` (transformers) | **31,9 %** | **15,1 %** | `eval_asr.py`, toute la validation (1 065 clips) |
+| `whisper-medium` fine-tuné, `ct2/` (faster-whisper) | 33,1 % | 16,6 % | `eval_asr.py`, 200 clips (format de déploiement) |
 
 Le WER du Trainer et celui de `eval_asr.py` ne sont pas strictement comparables (décodage différent).
-Le score final de `whisper-medium` sera ajouté après un run complet.
+Les scores finaux de `whisper-medium` viennent de `notebooks/whisper_medium_darija_eval.ipynb` (détail dans `results/whisper_medium_final_eval.csv`).

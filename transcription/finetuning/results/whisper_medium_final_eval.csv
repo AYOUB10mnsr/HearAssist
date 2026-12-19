@@ -1,0 +1,4 @@
+model,backend,n_samples,wer,cer,rtf,seconds_per_clip
+final,transformers,200,0.313,0.1465,0.1548,4.448
+final,transformers,1065,0.3188,0.151,0.1587,4.558
+ct2 (float16),faster-whisper,200,0.3306,0.166,0.1113,3.198
