@@ -15,10 +15,12 @@ export const LANGS = [
 ];
 
 // Réglages TECHNIQUES (développeurs) : définis dans le fichier .env, pas dans l'interface.
+// Par défaut, les vrais modèles (dossier backend/). VITE_ENGINE=mock et VITE_SOUND_ENGINE=mock : démonstration sans modèle.
 export const TECH = {
-  engine: import.meta.env.VITE_ENGINE || "mock",
+  engine: import.meta.env.VITE_ENGINE || "api",
   transcribeUrl: import.meta.env.VITE_TRANSCRIBE_URL || "http://localhost:8000/transcribe",
-  soundEngine: import.meta.env.VITE_SOUND_ENGINE || "mock",
+  analyzeUrl: import.meta.env.VITE_ANALYZE_URL || "http://localhost:8000/analyze",
+  soundEngine: import.meta.env.VITE_SOUND_ENGINE || "api",
   soundUrl: import.meta.env.VITE_SOUND_URL || "http://localhost:8000/detect-sound",
 };
 

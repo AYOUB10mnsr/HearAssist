@@ -3,7 +3,9 @@ import { fmtAgo } from "../utils.js";
 
 const MIC = { idle: ["Inactif", "off"], recording: ["Actif", "ok"], paused: ["En pause", "warn"] };
 
-export default function SituationCard({ status, events, now }) {
+export default function SituationCard({ status, events: allEvents, now }) {
+  // Un son trouvé dans un fichier importé ne décrit pas la situation actuelle
+  const events = allEvents.filter((e) => e.pos == null);
   const critical = events.find((e) => e.level === "urgence" && now - e.at < 60000);
   const last = events[0];
   const [micText, micTone] = MIC[status];

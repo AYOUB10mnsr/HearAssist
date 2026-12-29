@@ -1,5 +1,5 @@
 import Icon from "./Icon.jsx";
-import { fmtAgo } from "../utils.js";
+import { fmtAgo, msgTime } from "../utils.js";
 import { LEVELS } from "../config.js";
 
 export function SoundEvent({ ev, now }) {
@@ -10,10 +10,12 @@ export function SoundEvent({ ev, now }) {
       </div>
       <div className="event-body">
         <strong>{ev.name}</strong>
-        <span>Confiance : {ev.confidence} %</span>
+        <span>
+          Score : {ev.confidence} % (seuil {ev.threshold} %)
+        </span>
       </div>
       <div className="event-meta">
-        <time>{fmtAgo(now - ev.at)}</time>
+        <time>{ev.pos == null ? fmtAgo(now - ev.at) : `À ${msgTime(ev)}`}</time>
         <span className="tag">{LEVELS[ev.level].label}</span>
       </div>
       <Icon name="chevronRight" size={18} className="event-chevron" />
@@ -42,7 +44,7 @@ export default function SoundsCard({ events, now, active }) {
         <p className="empty">
           {active
             ? "Aucun son détecté pour le moment. Les alertes apparaîtront ici."
-            : "Lancez l’écoute pour détecter les sonnettes, alarmes et bruits importants."}
+            : "Lancez l’écoute ou importez un audio pour repérer les sirènes, klaxons, coups à la porte et autres sons importants."}
         </p>
       ) : (
         <ul className="events" aria-live="polite">

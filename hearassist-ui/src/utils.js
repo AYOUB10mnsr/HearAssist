@@ -7,6 +7,9 @@ export const fmtClock = (ts) => {
 
 export const fmtDuration = (s) => `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
 
+// Heure d'une phrase : position dans le fichier importé (pos, en secondes) ou heure du micro
+export const msgTime = (m) => (m.pos == null ? fmtClock(m.at) : fmtDuration(Math.floor(m.pos)));
+
 export const fmtAgo = (ms) => {
   const s = Math.max(0, Math.round(ms / 1000));
   if (s < 60) return `Il y a ${s} s`;
@@ -27,4 +30,4 @@ export function downloadText(filename, text) {
 }
 
 export const messagesToText = (messages) =>
-  messages.map((m) => `[${fmtClock(m.at)}] ${m.text}`).join("\n");
+  messages.map((m) => `[${msgTime(m)}] ${m.text}`).join("\n");

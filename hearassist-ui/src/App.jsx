@@ -10,6 +10,7 @@ import { HistoryPage, SoundsPage, SettingsPage } from "./components/Pages.jsx";
 import { useRecorder } from "./hooks/useRecorder.js";
 import { useLocalStorage } from "./hooks/useLocalStorage.js";
 import { createTranscriber } from "./services/transcriber.js";
+import { analyzeFile } from "./services/analyzeFile.js";
 import { detectSound } from "./services/detectSound.js";
 import { DEFAULTS, TECH } from "./config.js";
 import { downloadText, messagesToText, uid } from "./utils.js";
@@ -41,6 +42,7 @@ export default function App() {
   const [events, setEvents] = useState([]);
   const [alertEvent, setAlertEvent] = useState(null);
   const [error, setError] = useState(null);
+  const [importing, setImporting] = useState(false);
   const [now, setNow] = useState(Date.now());
 
   const transcriberRef = useRef(null);
@@ -61,7 +63,11 @@ export default function App() {
 
   const addEvent = useCallback((ev) => {
     const e = { id: uid(), at: Date.now(), ...ev };
-    setEvents((list) => [e, ...list].slice(0, 50));
+    // Un son qui continue d'un morceau à l'autre met à jour la même ligne
+    setEvents((list) => {
+      const rest = list.filter((x) => !(x.pos == null && x.label === e.label && e.at - x.at < 10000));
+      return [e, ...rest].slice(0, 50);
+    });
     if (e.level !== "information") {
       setAlertEvent(e);
       navigator.vibrate?.([200, 100, 200]);
@@ -76,7 +82,7 @@ export default function App() {
         setError("Transcription : " + e.message)
       );
       detectSound(blob, { engine: s.soundEngine, url: s.soundUrl })
-        .then((ev) => ev && addEvent(ev))
+        .then((list) => list.forEach(addEvent))
         .catch((e) => setError("Détection sonore : " + e.message));
     },
     [addEvent]
@@ -128,6 +134,36 @@ export default function App() {
     }
   };
 
+  const importFile = async (file) => {
+    setError(null);
+    setMessages([]);
+    setInterim("Analyse de l’audio en cours…");
+    setImporting(true);
+    try {
+      const { duration, segments, sounds } = await analyzeFile(file, {
+        url: settings.analyzeUrl,
+        lang: settings.lang,
+      });
+      const at = Date.now();
+      const list = segments.map((s) => ({ id: uid(), at, pos: s.start, text: s.text }));
+      setMessages(list);
+      setEvents((old) =>
+        [...sounds.map(({ start, ...ev }) => ({ id: uid(), at, pos: start, ...ev })), ...old].slice(0, 50)
+      );
+      if (list.length) {
+        setHistory((h) => [
+          { id: uid(), startedAt: at, duration: Math.round(duration), fileName: file.name, messages: list },
+          ...h,
+        ]);
+      } else setError("Aucune parole reconnue dans cet audio.");
+    } catch (e) {
+      setError("Import : " + friendlyError(e));
+    } finally {
+      setInterim("");
+      setImporting(false);
+    }
+  };
+
   const exportTxt = () => downloadText("transcription-hearassist.txt", messagesToText(messages));
 
   const closeAlert = useCallback(() => setAlertEvent(null), []);
@@ -154,6 +190,8 @@ export default function App() {
               onFinish={finish}
               onClear={() => setMessages([])}
               onExport={exportTxt}
+              onImport={importFile}
+              importing={importing}
             />
             <SoundsCard events={events} now={now} active={recorder.status === "recording"} />
             <SituationCard status={recorder.status} events={events} now={now} />

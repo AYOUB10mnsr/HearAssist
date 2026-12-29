@@ -15,7 +15,9 @@ export default function AlertBanner({ event, onClose }) {
       <Icon name={event.icon} size={34} />
       <div>
         <strong>{event.name}</strong>
-        <span>Confiance : {event.confidence} %</span>
+        <span>
+          Score : {event.confidence} % (seuil {event.threshold} %)
+        </span>
       </div>
       <button className="icon-btn" onClick={onClose} aria-label="Fermer l’alerte">
         <Icon name="check" size={22} />

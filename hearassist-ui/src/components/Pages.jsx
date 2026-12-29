@@ -2,7 +2,7 @@ import { useState } from "react";
 import Icon from "./Icon.jsx";
 import { SoundEvent } from "./SoundsCard.jsx";
 import { DEFAULTS } from "../config.js";
-import { downloadText, fmtClock, fmtDuration, messagesToText } from "../utils.js";
+import { downloadText, fmtClock, fmtDuration, messagesToText, msgTime } from "../utils.js";
 
 export function HistoryPage({ history, setHistory }) {
   const [openId, setOpenId] = useState(null);
@@ -30,6 +30,7 @@ export function HistoryPage({ history, setHistory }) {
                   {fmtClock(s.startedAt)}
                 </strong>
                 <span>
+                  {s.fileName && `${s.fileName} · `}
                   {s.messages.length} phrases · {fmtDuration(s.duration)}
                 </span>
                 <Icon name={open ? "shrink" : "expand"} size={18} />
@@ -38,7 +39,7 @@ export function HistoryPage({ history, setHistory }) {
                 <div className="history-body">
                   {s.messages.map((m) => (
                     <div className="msg-row" key={m.id}>
-                      <span className="msg-time">{fmtClock(m.at)}</span>
+                      <span className="msg-time">{msgTime(m)}</span>
                       <span className="msg-dot" />
                       <p className="msg" dir="auto">
                         {m.text}

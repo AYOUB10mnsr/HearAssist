@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon.jsx";
 import Waveform from "./Waveform.jsx";
-import { fmtClock, fmtDuration } from "../utils.js";
+import { fmtDuration, msgTime } from "../utils.js";
 
 export default function TranscriptionCard({
   recorder,
@@ -12,9 +12,12 @@ export default function TranscriptionCard({
   onFinish,
   onClear,
   onExport,
+  onImport,
+  importing,
 }) {
   const { status, seconds, analyserRef } = recorder;
   const listRef = useRef(null);
+  const fileRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -58,11 +61,12 @@ export default function TranscriptionCard({
         {messages.length === 0 && !interim && (
           <p className="empty">
             Appuyez sur <b>Démarrer l’écoute</b> : ce que vous entendez s’affichera ici, en temps réel.
+            Vous pouvez aussi <b>importer un audio</b> déjà enregistré.
           </p>
         )}
         {messages.map((m) => (
           <div className="msg-row" key={m.id}>
-            <span className="msg-time">{fmtClock(m.at)}</span>
+            <span className="msg-time">{msgTime(m)}</span>
             <span className="msg-dot" />
             <p className="msg" dir="auto">
               {m.text}
@@ -86,7 +90,7 @@ export default function TranscriptionCard({
         </button>
 
         <div className="main-control">
-          <button className={"main-btn " + status} onClick={onToggle} aria-label={label}>
+          <button className={"main-btn " + status} onClick={onToggle} disabled={importing} aria-label={label}>
             <Icon name={icon} size={38} />
           </button>
           <span>{label}</span>
@@ -95,6 +99,25 @@ export default function TranscriptionCard({
         <button className="round-btn" onClick={onExport} disabled={!messages.length} aria-label="Exporter en fichier texte">
           <Icon name="download" size={22} />
         </button>
+
+        {status === "idle" && (
+          <>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="audio/*,video/webm,video/mp4"
+              hidden
+              onChange={(e) => {
+                const file = e.target.files[0];
+                e.target.value = ""; // permet de réimporter le même fichier
+                if (file) onImport(file);
+              }}
+            />
+            <button className="ghost-btn finish" onClick={() => fileRef.current.click()} disabled={importing}>
+              <Icon name="upload" size={18} /> {importing ? "Analyse en cours…" : "Importer un audio"}
+            </button>
+          </>
+        )}
 
         {status !== "idle" && (
           <button className="ghost-btn finish" onClick={onFinish}>

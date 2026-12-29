@@ -63,7 +63,8 @@ export function useRecorder({ chunkSeconds, onChunk }) {
 
   const start = useCallback(async () => {
     const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true },
+      // Pas de réduction de bruit : elle effacerait les sons que YAMNet doit détecter.
+      audio: { echoCancellation: true, noiseSuppression: false },
     });
     streamRef.current = stream;
     const ctx = new (window.AudioContext || window.webkitAudioContext)();

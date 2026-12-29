@@ -15,6 +15,8 @@
  * Paramètres et exposer un serveur qui respecte le contrat décrit dans le README.
  */
 
+import { readJson } from "./api.js";
+
 const DEMO = {
   "ar-MA": [
     "السلام عليكم، كيف داير اليوم؟",
@@ -132,10 +134,7 @@ function apiEngine({ lang, apiUrl, onInterim, onFinal }) {
       const fd = new FormData();
       fd.append("file", blob, "chunk.webm");
       fd.append("language", lang);
-      const res = await fetch(apiUrl, { method: "POST", body: fd });
-      if (!res.ok) throw new Error(`le serveur répond ${res.status}`);
-      const data = await res.json();
-      onInterim("");
+      const data = await readJson(apiUrl, fd).finally(() => onInterim(""));
       if (data.text && data.text.trim()) onFinal(data.text.trim());
     },
   };

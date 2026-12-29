@@ -1,0 +1,13 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+faster-whisper==1.2.1
+av<17  # faster-whisper 1.2.1 plante avec les versions plus récentes (metadata_errors)
+ai-edge-litert==2.3.0
+numpy>=1.26
+# GPU NVIDIA (inutiles sans carte graphique)
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*
+# Tests
+httpx
+pytest
